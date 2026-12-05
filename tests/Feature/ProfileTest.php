@@ -30,6 +30,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -41,6 +42,22 @@ class ProfileTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_changing_the_email_needs_the_current_password(): void
+    {
+        $user = User::factory()->create();
+        $original = $user->email;
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => 'attacker@example.com'])
+            ->assertSessionHasErrors('current_password');
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Test User', 'email' => 'attacker@example.com', 'current_password' => 'wrong'])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertSame($original, $user->fresh()->email);
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void

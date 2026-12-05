@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Notification;
 use App\Models\User;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -30,11 +30,11 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(10)->mixedCase()->numbers()->symbols()],
             'role' => ['required', Rule::in(['employee', 'admin'])],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', ...ImageUpload::RULES],
         ]);
 
         if ($request->hasFile('image')) {
-            $data['image'] = 'storage/' . $request->file('image')->store('profile_images', 'public');
+            $data['image'] = ImageUpload::store($request->file('image'), 'profile_images');
         }
 
         $user = User::create($data);
@@ -67,7 +67,7 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::min(10)->mixedCase()->numbers()->symbols()],
             'role' => ['required', Rule::in(['employee', 'admin'])],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', ...ImageUpload::RULES],
         ]);
 
         if ($user->isOwner() && $data['role'] !== 'admin') {
@@ -84,7 +84,7 @@ class UserController extends Controller
 
         if ($request->hasFile('image')) {
             $this->deleteImage($user);
-            $data['image'] = 'storage/' . $request->file('image')->store('profile_images', 'public');
+            $data['image'] = ImageUpload::store($request->file('image'), 'profile_images');
         }
 
         $user->update($data);
@@ -125,7 +125,7 @@ class UserController extends Controller
     private function deleteImage(User $user): void
     {
         if ($user->image && str_starts_with($user->image, 'storage/')) {
-            Storage::disk('public')->delete(substr($user->image, strlen('storage/')));
+            ImageUpload::delete($user->image);
         }
     }
 }

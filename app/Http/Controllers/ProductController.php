@@ -6,9 +6,9 @@ use App\Models\Category;
 use App\Models\Notification;
 use App\Models\Product;
 use App\Services\StockService;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
@@ -71,7 +71,7 @@ class ProductController extends Controller
         $data['quantity'] = (int) $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:1000000']])['quantity'];
 
         if ($request->hasFile('image')) {
-            $data['image'] = 'storage/' . $request->file('image')->store('product_images', 'public');
+            $data['image'] = ImageUpload::store($request->file('image'), 'product_images');
         }
 
         $product = DB::transaction(function () use ($data, $request) {
@@ -112,7 +112,7 @@ class ProductController extends Controller
 
         if ($request->hasFile('image')) {
             $this->deleteImage($product);
-            $data['image'] = 'storage/' . $request->file('image')->store('product_images', 'public');
+            $data['image'] = ImageUpload::store($request->file('image'), 'product_images');
         }
 
         $product->update($data);
@@ -145,14 +145,14 @@ class ProductController extends Controller
             'min_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'category_id' => ['required', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'image' => ['nullable', ...ImageUpload::RULES],
         ]);
     }
 
     private function deleteImage(Product $product): void
     {
         if ($product->image && str_starts_with($product->image, 'storage/')) {
-            Storage::disk('public')->delete(substr($product->image, strlen('storage/')));
+            ImageUpload::delete($product->image);
         }
     }
 }
