@@ -9,4 +9,4 @@ pinned: false
 ---
 
 ANNISTOCK stock management (Laravel 12). The code lives on GitHub:
-https://github.com/annitarik0/PFE--ANNISTOCK---STOCK-MANAGEMENT
+https://github.com/annitarik0/annistock-stock-management
