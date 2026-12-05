@@ -33,7 +33,7 @@ Route::middleware(['auth', HandleAuthErrors::class])->group(function () {
     // Admin only
     Route::middleware(IsAdmin::class)->group(function () {
         // Activity feed (admin events)
-        Route::get('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+        Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
         Route::get('/notifications/count', [NotificationController::class, 'getUnreadCount'])->name('notifications.count');
         Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
 

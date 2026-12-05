@@ -124,7 +124,15 @@ class StockService
         }
 
         return DB::transaction(function () use ($product, $quantity, $by, $reason) {
-            Product::whereKey($product->id)->increment('quantity', $quantity);
+            // Conditional increment: refuses to go past the ceiling, even under concurrency.
+            $updated = Product::whereKey($product->id)
+                ->where('quantity', '<=', Product::MAX_QUANTITY - $quantity)
+                ->increment('quantity', $quantity);
+
+            if ($updated === 0) {
+                throw new InvalidArgumentException(sprintf('Stock cannot go above %s units.', number_format(Product::MAX_QUANTITY)));
+            }
+
             $product = $product->fresh();
             $this->record($product, StockMovement::TYPE_IN, $quantity, $by, null, $reason ?: 'Restock');
 
@@ -137,6 +145,10 @@ class StockService
     {
         if ($newQuantity < 0) {
             throw new InvalidArgumentException('Stock cannot be negative.');
+        }
+
+        if ($newQuantity > Product::MAX_QUANTITY) {
+            throw new InvalidArgumentException(sprintf('Stock cannot go above %s units.', number_format(Product::MAX_QUANTITY)));
         }
 
         return DB::transaction(function () use ($product, $newQuantity, $by, $reason) {

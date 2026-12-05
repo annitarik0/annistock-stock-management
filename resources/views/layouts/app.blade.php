@@ -139,14 +139,16 @@
                             <ul class="max-h-96 divide-y divide-line/70 overflow-y-auto">
                                 @forelse ($shellNotifications as $n)
                                     <li>
-                                        <a href="{{ route('notifications.read', $n) }}" class="flex gap-3 px-4 py-3 hover:bg-well/70">
+                                        <form method="POST" action="{{ route('notifications.read', $n) }}">@csrf
+                                        <button type="submit" class="flex w-full gap-3 px-4 py-3 text-left hover:bg-well/70">
                                             <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->is_read ? 'bg-line' : 'bg-accent-bright' }}"></span>
                                             <span class="min-w-0">
                                                 <span class="block text-sm font-semibold text-fg">{{ $n->title ?: 'Update' }}</span>
                                                 <span class="block text-sm text-muted">{{ $n->message }}</span>
                                                 <span class="mt-0.5 block text-xs text-muted">{{ $n->created_at?->diffForHumans() }}</span>
                                             </span>
-                                        </a>
+                                        </button>
+                                        </form>
                                     </li>
                                 @empty
                                     <li class="px-4 py-6 text-center text-sm text-muted">Nothing new yet.</li>

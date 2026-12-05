@@ -68,7 +68,7 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
-        $data['quantity'] = (int) $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:1000000']])['quantity'];
+        $data['quantity'] = (int) $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:'.Product::MAX_QUANTITY]])['quantity'];
 
         if ($request->hasFile('image')) {
             $data['image'] = ImageUpload::store($request->file('image'), 'product_images');
@@ -141,7 +141,7 @@ class ProductController extends Controller
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:255', Rule::unique('products', 'name')->ignore($product?->id)],
-            'price' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'price' => ['required', 'numeric', 'min:0', 'max:'.Product::MAX_PRICE],
             'min_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'category_id' => ['required', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:2000'],

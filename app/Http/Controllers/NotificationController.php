@@ -11,9 +11,10 @@ class NotificationController extends Controller
     {
         $notification->update(['is_read' => true]);
 
-        // Only follow links that stay on this site.
-        $link = $notification->link;
-        if ($link && str_starts_with($link, '/') && ! str_starts_with($link, '//')) {
+        // Only follow plain paths on this site: no scheme, no host, no "//" or
+        // "/\" tricks, no control characters.
+        $link = (string) $notification->link;
+        if (preg_match('#^/(?![/\\\\])[A-Za-z0-9/_\-.~%?=&]*$#', $link)) {
             return redirect($link);
         }
 

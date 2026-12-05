@@ -15,6 +15,12 @@ class Product extends Model
 
     public const DEFAULT_MIN_STOCK = 10;
 
+    /** Highest stock level for one product (keeps the integer column far from overflow). */
+    public const MAX_QUANTITY = 1000000;
+
+    /** Highest price the decimal(8,2) column can hold. */
+    public const MAX_PRICE = 999999.99;
+
     protected $fillable = ['name', 'price', 'category_id', 'quantity', 'min_stock', 'image', 'description'];
 
     protected $casts = [

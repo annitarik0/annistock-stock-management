@@ -77,7 +77,24 @@ class AccessControlTest extends TestCase
         $user = User::factory()->admin()->create();
         $n = \App\Models\Notification::create(['title' => 'x', 'message' => 'x', 'link' => 'https://evil.example/']);
 
-        $this->actingAs($user)->get("/notifications/{$n->id}/read")->assertRedirect('/dashboard');
+        $this->actingAs($user)->post("/notifications/{$n->id}/read")->assertRedirect('/dashboard');
+
+        foreach (['//evil.example', '/\\evil.example', "/a\nb", 'javascript:alert(1)', "/x\r\nSet-Cookie: a=b"] as $link) {
+            $n = \App\Models\Notification::create(['title' => 'x', 'message' => 'x', 'link' => $link]);
+            $this->actingAs($user)->post("/notifications/{$n->id}/read")->assertRedirect('/dashboard');
+        }
+
+        $n = \App\Models\Notification::create(['title' => 'x', 'message' => 'x', 'link' => '/products?status=low']);
+        $this->actingAs($user)->post("/notifications/{$n->id}/read")->assertRedirect('/products?status=low');
+    }
+
+    public function test_marking_a_notification_read_needs_post(): void
+    {
+        $user = User::factory()->admin()->create();
+        $n = \App\Models\Notification::create(['title' => 'x', 'message' => 'x', 'link' => '/dashboard']);
+
+        $this->actingAs($user)->get("/notifications/{$n->id}/read")->assertStatus(405);
+        $this->assertFalse((bool) $n->fresh()->is_read);
     }
 
     public function test_the_activity_feed_is_for_admins_only(): void
