@@ -16,9 +16,9 @@
         <span class="dots"></span><span class="grain"></span>
     </div>
 
-    <div class="min-h-screen p-2.5 sm:p-4 lg:p-5">
+    <div class="min-h-[100dvh] p-2.5 sm:p-4 lg:p-5">
         {{-- One stage: the rendered 3D loop fills it and the sign-in card floats inside it. --}}
-        <div class="stage rise relative isolate overflow-hidden rounded-[28px] lg:min-h-[calc(100vh-2.5rem)] lg:rounded-[36px]">
+        <div class="stage rise relative isolate overflow-hidden rounded-[28px] lg:h-[calc(100dvh-2.5rem)] lg:min-h-[600px] lg:rounded-[36px]">
             <video class="stage-media" muted loop playsinline preload="metadata" aria-hidden="true" data-stage-video
                    poster="{{ asset('media/login-wide-poster.webp') }}"
                    data-wide="{{ asset('media/login-wide') }}" data-tall="{{ asset('media/login-loop') }}"
@@ -42,7 +42,7 @@
                 </div>
             </div>
 
-            <div class="relative grid gap-6 p-4 sm:p-7 lg:min-h-[calc(100vh-2.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:gap-10 lg:p-10 xl:pr-14">
+            <div class="stage-grid relative grid gap-6 p-4 sm:p-7 lg:h-full lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:gap-10 lg:p-10 xl:pr-14">
                 <div class="flex flex-col">
                     <div class="flex items-center justify-between gap-3">
                         <span class="glass-pill px-3 py-2"><x-logo /></span>
@@ -63,13 +63,13 @@
                 </div>
 
                 <div class="flex flex-col justify-center">
-                    <span class="glass-pill mb-4 hidden items-center gap-2 self-end px-3.5 py-2 text-sm font-medium text-fg lg:inline-flex">
+                    <span class="sync-pill glass-pill mb-4 hidden items-center gap-2 self-end px-3.5 py-2 text-sm font-medium text-fg lg:inline-flex">
                         <span class="live-dot" aria-hidden="true"></span> Stock in sync
                     </span>
                     <main class="signin-card rise relative w-full p-6 sm:p-9" style="animation-delay:.2s">
                         {{ $slot }}
                     </main>
-                    <p class="mt-4 text-center text-[13px] text-muted lg:text-right">&copy; {{ date('Y') }} ANNISTOCK · Built for small shops</p>
+                    <p class="guest-foot mt-4 text-center text-[13px] text-muted lg:text-right">&copy; {{ date('Y') }} ANNISTOCK · Built for small shops</p>
                 </div>
             </div>
         </div>

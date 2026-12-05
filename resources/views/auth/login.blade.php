@@ -7,7 +7,7 @@
         <p class="mt-6 rounded-xl border border-info/40 bg-info/10 px-4 py-3 text-sm text-fg" role="status">{{ session('status') }}</p>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5" novalidate>
+    <form method="POST" action="{{ route('login') }}" class="signin-form mt-8 space-y-5" novalidate>
         @csrf
         <div>
             <label for="f-email" class="label">Email</label>
@@ -48,5 +48,5 @@
         <button class="btn-primary btn-sheen w-full text-[15px]">Sign in <x-icon name="arrow-right" class="h-4 w-4" /></button>
     </form>
 
-    <p class="mt-6 text-center text-[13px] text-muted">No account yet? Accounts are created by an administrator.</p>
+    <p class="signin-note mt-6 text-center text-[13px] text-muted">No account yet? Accounts are created by an administrator.</p>
 </x-guest-layout>
