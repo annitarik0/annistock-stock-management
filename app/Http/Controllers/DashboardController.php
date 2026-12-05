@@ -44,8 +44,20 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
+        $health = [
+            'healthy' => max(0, $kpis['products'] - $kpis['low_stock'] - $kpis['out_of_stock']),
+            'low' => $kpis['low_stock'],
+            'out' => $kpis['out_of_stock'],
+        ];
+
         return view('dashboard', [
             'kpis' => $kpis,
+            'health' => $health,
+            'topProducts' => Product::with('category')
+                ->where('quantity', '>', 0)
+                ->orderByRaw('quantity * price desc')
+                ->take(6)
+                ->get(),
             'months' => $months,
             'byCategory' => $byCategory,
             'statusCounts' => $statusCounts,

@@ -19,7 +19,7 @@ Chart.defaults.plugins.tooltip.cornerRadius = 10;
 Chart.defaults.plugins.tooltip.padding = 10;
 Chart.defaults.plugins.tooltip.titleColor = '#FFFFFF';
 Chart.defaults.plugins.tooltip.bodyColor = '#FFFFFF';
-Chart.defaults.animation = { duration: 1100, easing: 'easeOutQuart' };
+Chart.defaults.animation = { duration: 1200, easing: 'easeOutQuint' };
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reducedMotion) {
     Chart.defaults.animation = false;
@@ -89,6 +89,21 @@ Alpine.data('orderForm', (products, old = []) => ({
     money(v) { return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
 }));
 
+// Dashboard clock, ticks every second.
+Alpine.data('liveClock', () => ({
+    time: '',
+    date: '',
+    init() {
+        const tick = () => {
+            const now = new Date();
+            this.time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            this.date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        };
+        tick();
+        setInterval(tick, 1000);
+    },
+}));
+
 window.Alpine = Alpine;
 // Sign-in stage: a wide 3D loop on desktop, a tall one on phones, and a
 // still frame for people who prefer less motion.
@@ -133,6 +148,8 @@ const builders = {
             },
             options: {
                 maintainAspectRatio: false,
+                // Bars rise one after another from the axis.
+                animations: { y: { from: (c) => (c.type === 'data' ? c.chart.scales.y?.getPixelForValue(0) : undefined), delay: (c) => (c.type === 'data' && c.mode === 'default' ? c.dataIndex * 90 : 0) } },
                 interaction: { mode: 'index', intersect: false },
                 plugins: { legend: { position: 'bottom', align: 'start' }, tooltip: { callbacks: { label: (c) => c.dataset.label === 'Revenue' ? ` Revenue: $${c.parsed.y.toLocaleString('en-US')}` : ` Orders: ${c.parsed.y}` } } },
                 scales: {
@@ -148,7 +165,7 @@ const builders = {
         return {
             type: 'doughnut',
             data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: colors, borderColor: 'rgba(255,255,255,0.9)', borderWidth: 4, borderRadius: 8, hoverOffset: 6 }] },
-            options: { maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom' } } },
+            options: { maintainAspectRatio: false, cutout: '72%', animation: { animateRotate: true, animateScale: true, duration: 1400 }, plugins: { legend: { position: 'bottom' } } },
         };
     },
 };
