@@ -183,20 +183,30 @@
 
         <div class="flex flex-1 gap-5 pb-6 pt-3">
             {{-- Quick-action rail --}}
-            <aside class="rise sticky top-[88px] hidden h-fit flex-col items-center gap-0.5 rounded-[26px] p-1.5 shadow-card glass lg:flex" aria-label="Quick actions">
-                <p class="rail-title" aria-hidden="true">Quick</p>
-                @foreach ($rail as [$label, $route, $icon, $patterns, $params, $hint])
-                    <a href="{{ route($route, $params) }}" class="rail-item" title="{{ $hint }}"
-                       @if ($patterns && request()->routeIs(...$patterns)) aria-current="page" @endif>
-                        <x-icon :name="$icon" />
-                        <span>{{ $label }}</span>
-                    </a>
-                @endforeach
-                <span class="my-1 h-px w-8 bg-line" aria-hidden="true"></span>
-                <form method="POST" action="{{ route('logout') }}">@csrf
-                    <button class="rail-item is-danger" title="Sign out of ANNISTOCK"><x-icon name="logout" /><span>Sign out</span></button>
-                </form>
-            </aside>
+            {{-- Icon rail: opens into a labelled panel on hover or keyboard focus,
+                 with a dark pill that glides to the hovered action. --}}
+            <div class="rise sticky top-[88px] z-10 hidden h-fit w-[60px] shrink-0 lg:block">
+                <aside x-data="railNav" @mouseleave="reset()" @focusout="$nextTick(() => $root.contains(document.activeElement) || reset())"
+                       class="rail" aria-label="Quick actions">
+                    <span aria-hidden="true" class="rail-pill" :class="[tone, instant ? 'no-anim' : '']" :style="`transform: translate3d(0, ${y}px, 0); opacity: ${on ? 1 : 0}`"></span>
+                    @foreach ($rail as $i => [$label, $route, $icon, $patterns, $params, $hint])
+                        <a href="{{ route($route, $params) }}" class="rail-link" style="--i: {{ $i }}" aria-label="{{ $label }}: {{ $hint }}"
+                           @mouseenter="moveTo($el)" @focus="moveTo($el)" :class="hot === $el && 'is-hot'"
+                           @if ($patterns && request()->routeIs(...$patterns)) aria-current="page" @endif>
+                            <span class="rail-ico"><x-icon :name="$icon" class="h-[18px] w-[18px]" /></span>
+                            <span class="rail-label"><span class="block text-sm font-semibold">{{ $label }}</span><span class="block text-[11px] font-normal opacity-70">{{ $hint }}</span></span>
+                        </a>
+                    @endforeach
+                    <span class="rail-sep" aria-hidden="true"></span>
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button class="rail-link w-full" style="--i: {{ count($rail) }}" data-tone="danger" aria-label="Sign out"
+                                @mouseenter="moveTo($el)" @focus="moveTo($el)" :class="hot === $el && 'is-hot'">
+                            <span class="rail-ico"><x-icon name="logout" class="h-[18px] w-[18px]" /></span>
+                            <span class="rail-label"><span class="block text-sm font-semibold">Sign out</span><span class="block text-[11px] font-normal opacity-70">End this session</span></span>
+                        </button>
+                    </form>
+                </aside>
+            </div>
 
             <main id="main" class="rise min-w-0 flex-1 lg:pr-1" style="animation-delay:60ms" tabindex="-1">
                 <x-flash />

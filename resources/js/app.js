@@ -46,6 +46,23 @@ Alpine.data('pillNav', () => ({
     reset(instant = false) { this.moveTo(this.current(), instant); },
 }));
 
+// Side rail: the pill glides to the hovered action and hides when the pointer leaves.
+Alpine.data('railNav', () => ({
+    hot: null,
+    on: false,
+    y: 0,
+    tone: '',
+    instant: true,
+    moveTo(el) {
+        this.instant = !this.on;   // first hover: appear in place, then glide
+        this.hot = el;
+        this.y = el.getBoundingClientRect().top - this.$root.getBoundingClientRect().top - 6 - this.$root.clientTop;
+        this.tone = el.dataset.tone || '';
+        this.on = true;
+    },
+    reset() { this.hot = null; this.on = false; },
+}));
+
 // Top-bar quick search.
 Alpine.data('quickSearch', () => ({
     q: '',
