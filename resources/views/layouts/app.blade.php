@@ -15,11 +15,11 @@
         ['My orders', 'orders.index', 'cart', ['orders.index', 'orders.show', 'orders.my']],
     ];
     $rail = array_values(array_filter([
-        ['Search', 'search', 'search', ['search']],
-        ['New order', 'orders.create', 'plus', ['orders.create']],
-        $isAdmin ? ['Add product', 'products.create', 'box', ['products.create']] : null,
-        ['Low stock', 'products.index', 'alert', [], ['stock' => 'low']],
-        ['Profile', 'profile.edit', 'user', ['profile.*']],
+        ['Search', 'search', 'search', ['search'], [], 'Search products, orders and more'],
+        ['New order', 'orders.create', 'cart', ['orders.create'], [], 'Place a new order'],
+        $isAdmin ? ['Add product', 'products.create', 'plus', ['products.create'], [], 'Add a product to the catalogue'] : null,
+        ['Low stock', 'products.index', 'alert', [], ['stock' => 'low'], 'Products below their minimum'],
+        ['Profile', 'profile.edit', 'user', ['profile.*'], [], 'Your account and password'],
     ]));
 @endphp
 <!DOCTYPE html>
@@ -104,7 +104,7 @@
                                class="glass h-11 w-44 rounded-full border-white/80 py-0 pl-10 pr-4 text-sm text-fg shadow-card transition-all duration-300 placeholder:text-muted focus:w-64 focus:border-fg focus:ring-2 focus:ring-fg/10">
                     </form>
                     <ul id="quick-search-list" x-cloak x-show="open" x-transition role="listbox"
-                        class="absolute right-0 top-14 z-30 max-h-80 w-80 overflow-y-auto rounded-2xl border border-white/80 bg-white/90 p-1.5 shadow-lift backdrop-blur-xl">
+                        class="absolute right-0 top-14 z-30 max-h-80 w-80 overflow-y-auto rounded-2xl border border-white/80 bg-white p-1.5 shadow-lift">
                         <template x-for="(r, i) in results" :key="r.url">
                             <li role="option" :id="'qs-' + i" :aria-selected="(i === active).toString()">
                                 <a :href="r.url" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm" :class="i === active ? 'bg-well' : 'hover:bg-well'">
@@ -127,7 +127,7 @@
                                 <span class="absolute right-2.5 top-2.5 h-2 w-2 animate-pulse rounded-full bg-accent-bright ring-2 ring-white"></span>
                             @endif
                         </button>
-                        <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/80 bg-white/90 shadow-lift backdrop-blur-xl">
+                        <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/80 bg-white shadow-lift">
                             <div class="flex items-center justify-between border-b border-line px-4 py-3">
                                 <p class="text-sm font-semibold">Activity</p>
                                 @if ($shellUnread)
@@ -166,7 +166,7 @@
                         <span class="sr-only">Account menu</span>
                         <x-icon name="chevron-down" class="h-4 w-4 text-muted" />
                     </button>
-                    <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-60 rounded-2xl border border-white/80 bg-white/90 p-1.5 shadow-lift backdrop-blur-xl">
+                    <div x-cloak x-show="open" x-transition.origin.top.right class="absolute right-0 top-14 w-60 rounded-2xl border border-white/80 bg-white p-1.5 shadow-lift">
                         <div class="px-3 py-2">
                             <p class="truncate text-sm font-semibold text-fg">{{ $user->name }}</p>
                             <p class="truncate text-xs text-muted">{{ $user->email }}</p>
@@ -183,19 +183,18 @@
 
         <div class="flex flex-1 gap-5 pb-6 pt-3">
             {{-- Quick-action rail --}}
-            <aside class="rise sticky top-[88px] hidden h-fit flex-col items-center gap-1 rounded-full p-1.5 shadow-card glass lg:flex" aria-label="Quick actions">
-                @foreach ($rail as $item)
-                    @php([$label, $route, $icon, $patterns] = $item)
-                    @php($params = $item[4] ?? [])
-                    <a href="{{ route($route, $params) }}" class="rail-btn group relative" title="{{ $label }}"
+            <aside class="rise sticky top-[88px] hidden h-fit flex-col items-center gap-0.5 rounded-[26px] p-1.5 shadow-card glass lg:flex" aria-label="Quick actions">
+                <p class="rail-title" aria-hidden="true">Quick</p>
+                @foreach ($rail as [$label, $route, $icon, $patterns, $params, $hint])
+                    <a href="{{ route($route, $params) }}" class="rail-item" title="{{ $hint }}"
                        @if ($patterns && request()->routeIs(...$patterns)) aria-current="page" @endif>
-                        <x-icon :name="$icon" class="h-[18px] w-[18px]" />
-                        <span class="sr-only">{{ $label }}</span>
+                        <x-icon :name="$icon" />
+                        <span>{{ $label }}</span>
                     </a>
                 @endforeach
-                <span class="my-1 h-px w-6 bg-line" aria-hidden="true"></span>
+                <span class="my-1 h-px w-8 bg-line" aria-hidden="true"></span>
                 <form method="POST" action="{{ route('logout') }}">@csrf
-                    <button class="rail-btn" title="Sign out"><x-icon name="logout" class="h-[18px] w-[18px]" /><span class="sr-only">Sign out</span></button>
+                    <button class="rail-item is-danger" title="Sign out of ANNISTOCK"><x-icon name="logout" /><span>Sign out</span></button>
                 </form>
             </aside>
 

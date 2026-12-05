@@ -106,7 +106,12 @@
         border: 1px solid rgb(255 255 255 / 0.75);
     }
     /* Sticky top bar: frosted, fading out at the bottom edge instead of a flat band. */
-    .shell-header {
+    .shell-header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
         background: linear-gradient(to bottom, rgb(var(--bg) / 0.55), rgb(var(--bg) / 0.15));
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
@@ -162,6 +167,11 @@
     /* Rail buttons */
     .rail-btn { @apply grid h-10 w-10 place-items-center rounded-full text-muted transition duration-200 hover:bg-white hover:text-fg; }
     .rail-btn[aria-current="page"] { @apply bg-fg text-white; }
+    .rail-item { @apply flex w-[68px] flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium leading-tight text-muted transition duration-200 hover:bg-white hover:text-fg; }
+    .rail-item > svg { @apply h-[18px] w-[18px]; }
+    .rail-item[aria-current="page"] { @apply bg-fg text-white; }
+    .rail-item.is-danger:hover { @apply bg-danger/10 text-danger; }
+    .rail-title { @apply px-1 pb-1 pt-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-muted/80; }
 }
 
 @layer utilities {
