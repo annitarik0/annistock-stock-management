@@ -10,13 +10,15 @@ KEY=~/.ssh/annistock_alwaysdata
 
 cd "$(dirname "$0")/../.."
 
+# Never leave the asset archive behind, even when a step fails.
+trap 'rm -f build.tgz' EXIT
+
 echo "1/3 Building assets"
 npm run build >/dev/null
 tar czf build.tgz -C public build
 
 echo "2/3 Uploading assets"
 scp -q -i "$KEY" build.tgz "$HOST":annistock-app/
-rm -f build.tgz
 
 echo "3/3 Updating the server"
 ssh -i "$KEY" "$HOST" bash -s <<'REMOTE'
