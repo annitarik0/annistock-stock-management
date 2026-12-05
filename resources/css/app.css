@@ -40,18 +40,33 @@
     body::before {
         content: "";
         position: fixed;
-        inset: -20vmax;
+        inset: -6vmax;
         z-index: -1;
         pointer-events: none;
         background:
-            radial-gradient(38vmax 30vmax at 12% 8%, rgb(255 205 178 / 0.75), transparent 70%),
-            radial-gradient(34vmax 28vmax at 92% 18%, rgb(255 170 130 / 0.45), transparent 70%),
-            radial-gradient(40vmax 32vmax at 70% 95%, rgb(205 215 255 / 0.65), transparent 70%),
-            radial-gradient(30vmax 26vmax at 5% 85%, rgb(255 228 200 / 0.6), transparent 70%);
-        filter: blur(30px);
+            radial-gradient(40vmax 34vmax at 14% 10%, rgb(247 168 112 / 1), transparent 66%),
+            radial-gradient(34vmax 30vmax at 90% 12%, rgb(242 112 84 / 0.80), transparent 66%),
+            radial-gradient(30vmax 26vmax at 52% 44%, rgb(255 226 196 / 0.90), transparent 70%),
+            radial-gradient(46vmax 38vmax at 86% 90%, rgb(150 150 245 / 0.85), transparent 68%),
+            radial-gradient(36vmax 32vmax at 10% 88%, rgb(242 150 186 / 0.75), transparent 68%),
+            radial-gradient(30vmax 26vmax at 40% 86%, rgb(150 200 242 / 0.65), transparent 70%);
+        filter: blur(40px) saturate(1.15);
         will-change: transform;
         animation: drift 38s ease-in-out infinite alternate;
     }
+
+    /* Grain and a soft light sweep, both static (painted once). */
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.34) 46%, rgb(255 255 255 / 0.08) 54%, transparent 66%),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    body.guest::after { display: none; }
 
     @keyframes drift {
         0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -66,13 +81,57 @@
 
 @layer components {
     /* Glass card */
-    .card { @apply rounded-card border border-white/80 bg-white/70 shadow-card backdrop-blur-xl; }
+    .card {
+        @apply relative rounded-card;
+        background: linear-gradient(155deg, rgb(255 255 255 / 0.74) 0%, rgb(255 255 255 / 0.46) 55%, rgb(255 248 242 / 0.56) 100%);
+        border: 1px solid rgb(255 255 255 / 0.55);
+        backdrop-filter: blur(26px) saturate(1.8);
+        -webkit-backdrop-filter: blur(26px) saturate(1.8);
+        box-shadow:
+            0 1px 0 rgb(255 255 255 / 0.95) inset,
+            0 -1px 0 rgb(120 70 40 / 0.04) inset,
+            0 2px 6px -2px rgb(70 40 20 / 0.08),
+            0 26px 50px -30px rgb(70 40 20 / 0.32);
+    }
+    /* Gradient rim: bright on the top-left, warm on the bottom-right. */
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        padding: 1px;
+        pointer-events: none;
+        background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.15) 38%, rgb(255 255 255 / 0) 60%, rgb(255 170 130 / 0.45));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        transition: opacity .4s var(--ease-out);
+    }
+    .card.lift:hover::before { background: linear-gradient(140deg, rgb(255 255 255), rgb(255 255 255 / 0.3) 40%, rgb(255 150 105 / 0.15) 65%, rgb(240 106 53 / 0.7)); }
     .card-pad { @apply p-5 sm:p-6; }
     .card-title { @apply text-base font-semibold text-fg; letter-spacing: -0.01em; }
-    .glass { @apply border border-white/80 bg-white/60 backdrop-blur-xl; }
+    .glass {
+        background: linear-gradient(160deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.55));
+        border: 1px solid rgb(255 255 255 / 0.75);
+        backdrop-filter: blur(20px) saturate(1.6);
+        -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    }
+    /* Sticky top bar: frosted, fading out at the bottom edge instead of a flat band. */
+    .shell-header {
+        background: linear-gradient(to bottom, rgb(var(--bg) / 0.55), rgb(var(--bg) / 0.15));
+        backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-backdrop-filter: blur(14px) saturate(1.4);
+        -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+        mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    }
 
     /* Orange highlight card */
-    .flame { @apply rounded-card text-white shadow-flame; background: radial-gradient(120% 90% at 100% 0%, rgb(255 140 90 / 0.55), transparent 55%), linear-gradient(140deg, #CF4813 0%, #A8340A 100%); }
+    .flame { @apply rounded-card text-white shadow-flame;
+        background:
+            radial-gradient(120% 90% at 100% 0%, rgb(255 160 110 / 0.6), transparent 55%),
+            radial-gradient(80% 60% at 0% 100%, rgb(120 30 5 / 0.35), transparent 60%),
+            linear-gradient(140deg, #D24E17 0%, #A8340A 100%);
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 20px 40px -18px rgb(207 72 19 / 0.6); }
 
     .eyebrow { @apply text-sm font-medium text-muted; }
     .figure { @apply text-3xl font-semibold tabular-nums text-fg; letter-spacing: -0.03em; }
@@ -98,7 +157,8 @@
     .table { @apply w-full min-w-[640px] text-left text-sm; }
     .table th { @apply border-b border-line px-5 py-3 text-xs font-medium text-muted sm:px-6; }
     .table td { @apply border-b border-line/70 px-5 py-3.5 align-middle sm:px-6; }
-    .table tbody tr { @apply transition-colors hover:bg-white/70; }
+    .table tbody tr { @apply transition-colors hover:bg-white/60; }
+    .table th { background: transparent; }
     .table tbody tr:last-child td { @apply border-b-0; }
 
     /* Drawer links (mobile) */

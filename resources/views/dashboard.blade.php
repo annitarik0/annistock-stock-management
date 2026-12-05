@@ -44,7 +44,7 @@
             @if ($byCategory->isNotEmpty())
                 <div class="mt-auto grid grid-cols-3 gap-2 pt-5">
                     @foreach ($byCategory->sortByDesc('units')->take(3) as $c)
-                        <div class="rounded-2xl bg-well/80 px-3 py-2.5">
+                        <div class="rounded-2xl bg-white/45 ring-1 ring-white/70 px-3 py-2.5">
                             <p class="truncate text-xs text-muted">{{ $c->name }}</p>
                             <p class="mt-0.5 text-sm font-semibold tabular-nums">{{ number_format($c->units) }}</p>
                         </div>

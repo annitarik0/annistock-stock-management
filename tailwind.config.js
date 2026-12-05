@@ -38,11 +38,11 @@ export default {
                 display: ['"Inter Variable"', 'Inter', ...defaultTheme.fontFamily.sans],
             },
             borderRadius: {
-                card: '22px',
+                card: '26px',
             },
             boxShadow: {
                 card: '0 1px 2px rgb(20 20 22 / 0.04), 0 14px 34px -18px rgb(20 20 22 / 0.18)',
-                lift: '0 2px 4px rgb(20 20 22 / 0.05), 0 22px 40px -18px rgb(20 20 22 / 0.28)',
+                lift: '0 1px 0 rgb(255 255 255 / 0.95) inset, 0 4px 10px -4px rgb(70 40 20 / 0.12), 0 34px 60px -28px rgb(70 40 20 / 0.42)',
                 flame: '0 18px 36px -16px rgb(207 72 19 / 0.55)',
             },
         },

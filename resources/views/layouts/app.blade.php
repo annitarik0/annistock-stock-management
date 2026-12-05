@@ -67,7 +67,7 @@
 
     <div class="mx-auto flex min-h-screen max-w-[1440px] flex-col px-3 sm:px-5 lg:px-6">
         {{-- Top bar --}}
-        <header class="rise sticky top-0 z-20 bg-gradient-to-b from-canvas via-canvas/80 to-transparent -mx-3 flex h-[72px] items-center gap-3 px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
+        <header class="shell-header rise sticky top-0 z-20 -mx-3 flex h-[72px] items-center gap-3 px-3 sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6">
             <button type="button" class="rail-btn glass lg:hidden" @click="nav = true" aria-label="Open menu" aria-controls="drawer" :aria-expanded="nav.toString()">
                 <x-icon name="menu" />
             </button>
