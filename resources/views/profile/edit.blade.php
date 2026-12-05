@@ -9,7 +9,7 @@
             <form method="POST" action="{{ route('profile.update-image') }}" enctype="multipart/form-data" class="mt-5 space-y-3 text-left">
                 @csrf
                 <label for="f-photo" class="label">Change photo</label>
-                <input id="f-photo" name="image" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg">
+                <input id="f-photo" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" required class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg">
                 @error('image')<p class="field-error">{{ $message }}</p>@enderror
                 <button class="btn-secondary btn-sm w-full">Upload</button>
             </form>
@@ -22,6 +22,11 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-field name="name" label="Name" :value="$user->name" required autocomplete="name" />
                     <x-field name="email" type="email" label="Email" :value="$user->email" required autocomplete="email" />
+                    <div class="sm:col-span-2 sm:max-w-xs">
+                        <label for="f-email-pw" class="label">Current password</label>
+                        <input id="f-email-pw" name="current_password" type="password" autocomplete="current-password" class="input @error('current_password') input-error @enderror" aria-describedby="email-pw-hint">
+                        @error('current_password')<p class="field-error">{{ $message }}</p>@else<p id="email-pw-hint" class="hint">Only needed to change your email.</p>@enderror
+                    </div>
                 </div>
                 <button class="btn-primary">Save details</button>
             </form>
@@ -55,7 +60,7 @@
                     <p class="text-sm text-muted">You are the principal admin. This account keeps the shop running, so it cannot be deleted or turned into an employee.</p>
                 </section>
             @elseif ($user->isAdmin())
-                <form method="POST" action="{{ route('profile.destroy') }}" class="card card-pad space-y-4 border-danger/40" onsubmit="return confirm('Delete your account permanently?')">
+                <form method="POST" action="{{ route('profile.destroy') }}" class="card card-pad space-y-4 border-danger/40" data-confirm="Delete your account permanently?">
                     @csrf @method('DELETE')
                     <h2 class="card-title text-danger">Delete account</h2>
                     <p class="text-sm text-muted">This removes your account and your orders. The last admin cannot be deleted.</p>

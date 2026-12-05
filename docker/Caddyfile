@@ -11,5 +11,24 @@
 	@build path /build/*
 	header @build Cache-Control "public, max-age=31536000, immutable"
 
+	# Same values as App\Http\Middleware\SecurityHeaders (Render serves HTTPS only).
+	header {
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+		?Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
+	# Uploads are data: only images are served from /storage, never scripts.
+	@uploads_not_image {
+		path /storage/*
+		not path_regexp (?i)\.(jpe?g|png|gif|webp)$
+	}
+	respond @uploads_not_image 404
+	@uploads path /storage/*
+	header @uploads Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox"
+
 	php_server
 }

@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\Notification;
 use App\Models\Product;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -19,11 +18,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Builder::macro('whereNotLike', function ($column, $value) {
-            return $this->whereRaw("$column NOT LIKE ?", [$value]);
-        });
-
+        // Build every link from APP_URL, never from the request's Host header.
         if ($this->app->environment('production')) {
+            URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
 

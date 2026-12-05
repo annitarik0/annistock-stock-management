@@ -51,7 +51,7 @@
     </form>
 
     @if ($editing && ! $user->is(auth()->user()) && ! $user->isOwner())
-        <form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-6" onsubmit="return confirm('Delete {{ addslashes($user->name) }}? Their orders are deleted too.')">
+        <form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-6" data-confirm="Delete {{ $user->name }}? Their orders are deleted too.">
             @csrf @method('DELETE')
             <button class="btn-danger btn-sm"><x-icon name="trash" class="h-4 w-4" />Delete user</button>
         </form>

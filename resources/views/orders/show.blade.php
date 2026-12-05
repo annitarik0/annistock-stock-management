@@ -75,7 +75,7 @@
                     <div class="mt-4 space-y-2">
                         @foreach ($allowedStatuses as $next)
                             <form method="POST" action="{{ route('orders.update', $order) }}"
-                                  @if ($next === 'cancelled') onsubmit="return confirm('Cancel this order? Its items go back to stock and this cannot be undone.')" @endif>
+                                  @if ($next === 'cancelled') data-confirm="Cancel this order? Its items go back to stock and this cannot be undone." @endif>
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="status" value="{{ $next }}">
                                 <button class="{{ $next === 'cancelled' ? 'btn-danger' : 'btn-primary' }} w-full">{{ $labels[$next] }}</button>
@@ -87,7 +87,7 @@
 
             @if ($isAdmin)
                 <form method="POST" action="{{ route('orders.destroy', $order) }}"
-                      onsubmit="return confirm('Delete this order? {{ in_array($order->status, ['pending', 'processing']) ? 'Its items go back to stock.' : 'Stock will not change.' }}')">
+                      data-confirm="Delete this order? {{ in_array($order->status, ['pending', 'processing']) ? 'Its items go back to stock.' : 'Stock will not change.' }}">
                     @csrf @method('DELETE')
                     <button class="btn-ghost btn-sm w-full text-danger hover:text-danger"><x-icon name="trash" class="h-4 w-4" />Delete order</button>
                 </form>

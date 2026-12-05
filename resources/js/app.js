@@ -147,6 +147,21 @@ document.querySelectorAll('[data-stage-video]').forEach((v) => {
 
 Alpine.start();
 
+// Forms and selects describe their behaviour with data attributes, so the
+// Content-Security-Policy can forbid inline event handlers.
+document.addEventListener('submit', (e) => {
+    const form = e.target.closest('form[data-confirm]');
+    if (form && !window.confirm(form.dataset.confirm)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }
+}, true);
+document.addEventListener('change', (e) => {
+    if (e.target.matches('select[data-autosubmit]') && e.target.form) {
+        e.target.form.requestSubmit ? e.target.form.requestSubmit() : e.target.form.submit();
+    }
+});
+
 // Charts are described with data attributes so pages need no inline scripts.
 const builders = {
     trend(el, d) {

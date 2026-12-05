@@ -13,7 +13,7 @@
             </div>
         </form>
         @if ($editing)
-            <form method="POST" action="{{ route('categories.destroy', $category) }}" onsubmit="return confirm('Delete this category?')">
+            <form method="POST" action="{{ route('categories.destroy', $category) }}" data-confirm="Delete this category?">
                 @csrf @method('DELETE')
                 <button class="btn-danger btn-sm"><x-icon name="trash" class="h-4 w-4" />Delete category</button>
                 <p class="hint">Only empty categories can be deleted.</p>

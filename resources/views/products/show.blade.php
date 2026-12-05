@@ -83,7 +83,7 @@
         </section>
 
         <form method="POST" action="{{ route('products.destroy', $product) }}" class="mt-6 flex justify-end"
-              onsubmit="return confirm('Delete {{ addslashes($product->name) }}? This cannot be undone.')">
+              data-confirm="Delete {{ $product->name }}? This cannot be undone.">
             @csrf @method('DELETE')
             <button class="btn-danger btn-sm"><x-icon name="trash" class="h-4 w-4" />Delete product</button>
         </form>

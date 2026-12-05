@@ -25,7 +25,7 @@
             <label for="p-q" class="sr-only">Search products</label>
             <input id="p-q" name="q" value="{{ $term }}" type="search" placeholder="Search by name" class="input sm:max-w-xs">
             <label for="p-cat" class="sr-only">Category</label>
-            <select id="p-cat" name="category" class="input sm:max-w-[13rem]" onchange="this.form.submit()">
+            <select id="p-cat" name="category" class="input sm:max-w-[13rem]" data-autosubmit>
                 <option value="">All categories</option>
                 @foreach ($categories as $c)
                     <option value="{{ $c->id }}" @selected($categoryId === $c->id)>{{ $c->name }}</option>
