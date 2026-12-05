@@ -79,7 +79,7 @@
             <nav x-data="pillNav" @mouseleave="reset()" class="glass relative mx-auto hidden h-11 items-center rounded-full p-1 shadow-card lg:flex" aria-label="Main navigation">
                 <span aria-hidden="true" class="absolute top-1 h-9 rounded-full bg-fg"
                       :class="instant ? '' : 'transition-all duration-300 ease-[cubic-bezier(.2,.7,.2,1)]'"
-                      :style="`left:${pill.left}px;width:${pill.width}px;opacity:${pill.opacity}`"></span>
+                      :style="pillStyle()"></span>
                 @foreach ($nav as [$label, $route, $icon, $patterns])
                     <a href="{{ route($route) }}" @mouseenter="moveTo($el)" @focus="moveTo($el)"
                        class="relative z-10 flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors duration-300"
@@ -188,9 +188,9 @@
             {{-- Icon rail: opens into a labelled panel on hover or keyboard focus,
                  with a dark pill that glides to the hovered action. --}}
             <div class="rise sticky top-[88px] z-10 hidden h-fit w-[60px] shrink-0 lg:block">
-                <aside x-data="railNav" @mouseleave="reset()" @focusout="$nextTick(() => $root.contains(document.activeElement) || reset())"
+                <aside x-data="railNav" @mouseleave="reset()" @focusout="onFocusOut()"
                        class="rail" aria-label="Quick actions">
-                    <span aria-hidden="true" class="rail-pill" :class="[tone, instant ? 'no-anim' : '']" :style="`transform: translate3d(0, ${y}px, 0); opacity: ${on ? 1 : 0}`"></span>
+                    <span aria-hidden="true" class="rail-pill" :class="[tone, instant ? 'no-anim' : '']" :style="pillStyle()"></span>
                     @foreach ($rail as $i => [$label, $route, $icon, $patterns, $params, $hint])
                         <a href="{{ route($route, $params) }}" class="rail-link" style="--i: {{ $i }}" aria-label="{{ $label }}: {{ $hint }}"
                            @mouseenter="moveTo($el)" @focus="moveTo($el)" :class="hot === $el && 'is-hot'"

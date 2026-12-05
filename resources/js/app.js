@@ -1,7 +1,10 @@
 import './bootstrap';
 import '@fontsource-variable/inter';
 
-import Alpine from 'alpinejs';
+// The CSP build of Alpine never calls eval / new Function, so the Content-Security-
+// Policy can drop 'unsafe-eval'. Templates use plain expressions; anything with
+// arrow functions, template literals or globals lives in the components below.
+import Alpine from '@alpinejs/csp';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -44,6 +47,7 @@ Alpine.data('pillNav', () => ({
         this.pill = { left: el.offsetLeft, width: el.offsetWidth, opacity: 1 };
     },
     reset(instant = false) { this.moveTo(this.current(), instant); },
+    pillStyle() { return `left:${this.pill.left}px;width:${this.pill.width}px;opacity:${this.pill.opacity}`; },
 }));
 
 // Side rail: the pill glides to the hovered action and hides when the pointer leaves.
@@ -61,6 +65,8 @@ Alpine.data('railNav', () => ({
         this.on = true;
     },
     reset() { this.hot = null; this.on = false; },
+    pillStyle() { return `transform: translate3d(0, ${this.y}px, 0); opacity: ${this.on ? 1 : 0}`; },
+    onFocusOut() { this.$nextTick(() => this.$root.contains(document.activeElement) || this.reset()); },
 }));
 
 // Top-bar quick search.
@@ -94,16 +100,42 @@ Alpine.data('quickSearch', () => ({
 }));
 
 // Order form: lines of product + quantity with a live total.
-Alpine.data('orderForm', (products, old = []) => ({
-    products,
-    lines: old.length ? old : [{ product: '', qty: 1 }],
+// The catalog and old input come from data attributes (JSON), not inline scripts.
+Alpine.data('orderForm', () => ({
+    products: [],
+    lines: [{ product: '', qty: 1 }],
+    init() {
+        this.products = JSON.parse(this.$el.dataset.products || '[]');
+        const old = JSON.parse(this.$el.dataset.lines || '[]');
+        if (old.length) this.lines = old;
+    },
     add() { this.lines.push({ product: '', qty: 1 }); },
     remove(i) { this.lines.splice(i, 1); if (!this.lines.length) this.add(); },
     find(id) { return this.products.find((p) => String(p.id) === String(id)); },
     lineTotal(line) { const p = this.find(line.product); return p ? p.price * (Number(line.qty) || 0) : 0; },
     get total() { return this.lines.reduce((sum, l) => sum + this.lineTotal(l), 0); },
-    over(line) { const p = this.find(line.product); return p && Number(line.qty) > p.stock; },
+    over(line) { const p = this.find(line.product); return !!p && Number(line.qty) > p.stock; },
+    get canSubmit() { return this.lines.every((l) => l.product && !this.over(l)); },
+    isSelected(p, line) { return String(p.id) === String(line.product); },
+    optionLabel(p) { return `${p.name} — ${this.money(p.price)} (${p.stock} left)`; },
+    stockMessage(line) { return `Only ${this.find(line.product)?.stock ?? 0} in stock.`; },
     money(v) { return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+}));
+
+// Restock / stock-count form with a live "after" preview.
+Alpine.data('stockForm', () => ({
+    mode: 'in',
+    qty: 0,
+    current: 0,
+    init() {
+        this.mode = this.$el.dataset.mode === 'adjust' ? 'adjust' : 'in';
+        this.qty = Number(this.$el.dataset.qty) || 0;
+        this.current = Number(this.$el.dataset.current) || 0;
+    },
+    get after() {
+        const n = Number(this.qty) || 0;
+        return this.mode === 'adjust' ? n : this.current + n;
+    },
 }));
 
 // Dashboard clock, ticks every second.

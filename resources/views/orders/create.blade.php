@@ -10,7 +10,7 @@
     @if ($products->isEmpty())
         <div class="card"><x-empty-state icon="box" title="Nothing in stock" text="There are no products available to order right now." /></div>
     @else
-        <form method="POST" action="{{ route('orders.store') }}" class="grid gap-6 lg:grid-cols-3" x-data="orderForm(@js($catalog), @js($old))">
+        <form method="POST" action="{{ route('orders.store') }}" class="grid gap-6 lg:grid-cols-3" x-data="orderForm" data-products="{{ $catalog->toJson() }}" data-lines="{{ $old->toJson() }}">
             @csrf
             <section class="card card-pad lg:col-span-2" aria-labelledby="lines-title">
                 <h2 id="lines-title" class="card-title">Items</h2>
@@ -22,21 +22,21 @@
                                 <select :id="'p' + i" name="product_ids[]" x-model="line.product" required class="input">
                                     <option value="">Choose a product</option>
                                     <template x-for="p in products" :key="p.id">
-                                        <option :value="p.id" :selected="String(p.id) === String(line.product)" x-text="`${p.name} — ${money(p.price)} (${p.stock} left)`"></option>
+                                        <option :value="p.id" :selected="isSelected(p, line)" x-text="optionLabel(p)"></option>
                                     </template>
                                 </select>
                             </div>
                             <div>
                                 <label :for="'q' + i" class="label text-xs">Quantity</label>
                                 <input :id="'q' + i" name="quantities[]" type="number" min="1" step="1" required x-model.number="line.qty"
-                                       class="input" :class="over(line) && 'input-error'" :aria-invalid="over(line).toString()">
+                                       class="input" :class="over(line) && 'input-error'" :aria-invalid="over(line) ? 'true' : 'false'">
                             </div>
                             <div class="sm:text-right">
                                 <span class="label text-xs">Subtotal</span>
                                 <span class="block py-2.5 font-semibold tabular-nums text-fg" x-text="money(lineTotal(line))"></span>
                             </div>
                             <button type="button" class="btn-ghost px-2.5" @click="remove(i)" :aria-label="'Remove line ' + (i + 1)"><x-icon name="trash" class="h-4 w-4" /></button>
-                            <p x-show="over(line)" class="field-error sm:col-span-4" x-text="`Only ${find(line.product)?.stock} in stock.`"></p>
+                            <p x-show="over(line)" class="field-error sm:col-span-4" x-text="stockMessage(line)"></p>
                         </li>
                     </template>
                 </ul>
@@ -54,7 +54,7 @@
                     <span class="text-sm text-muted">Total</span>
                     <span class="figure text-accent" x-text="money(total)" aria-live="polite">$0.00</span>
                 </div>
-                <button class="btn-primary w-full" :disabled="lines.some((l) => over(l) || !l.product)">Place order</button>
+                <button class="btn-primary w-full" :disabled="!canSubmit">Place order</button>
             </aside>
         </form>
     @endif

@@ -49,13 +49,15 @@ class HttpHardeningTest extends TestCase
         $csp = $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("frame-ancestors 'none'", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringContainsString("script-src 'self';", $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
         $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
     }
 
     public function test_hsts_is_only_sent_over_https(): void
     {
         $this->get('/login')->assertHeaderMissing('Strict-Transport-Security');
-        $this->get('https://localhost/login')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        $this->get('https://localhost/login')->assertHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
     }
 
     public function test_views_have_no_inline_event_handlers(): void
@@ -84,5 +86,34 @@ class HttpHardeningTest extends TestCase
         $this->withHeaders(['Origin' => 'https://evil.example', 'Access-Control-Request-Method' => 'GET'])
             ->options('/api/search')
             ->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
+    public function test_hsts_lasts_two_years_without_preload(): void
+    {
+        $hsts = $this->get('https://localhost/login')->headers->get('Strict-Transport-Security');
+
+        $this->assertSame('max-age=63072000; includeSubDomains', $hsts);
+    }
+
+    public function test_static_server_configs_match_the_middleware(): void
+    {
+        foreach ([public_path('.htaccess'), base_path('docker/Caddyfile')] as $file) {
+            $text = file_get_contents($file);
+            $this->assertStringNotContainsString('unsafe-eval', $text, $file);
+            $this->assertStringContainsString('max-age=63072000; includeSubDomains', $text, $file);
+        }
+    }
+
+    public function test_security_txt_is_published(): void
+    {
+        $txt = file_get_contents(public_path('.well-known/security.txt'));
+
+        $this->assertMatchesRegularExpression('#^Contact: https://github\.com/annitarik0/annistock-stock-management/security/advisories/new$#m', $txt);
+        $this->assertMatchesRegularExpression('/^Expires: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/m', $txt);
+        $this->assertMatchesRegularExpression('/^Canonical: https:\/\/annistock\.alwaysdata\.net\/\.well-known\/security\.txt$/m', $txt);
+        $this->assertMatchesRegularExpression('/^Preferred-Languages: en, fr$/m', $txt);
+
+        preg_match('/^Expires: (.+)$/m', $txt, $m);
+        $this->assertTrue(now()->lt(\Carbon\Carbon::parse($m[1])), 'security.txt has expired');
     }
 }

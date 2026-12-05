@@ -2,7 +2,7 @@
     <a href="{{ route('products.show', $product) }}" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><x-icon name="arrow-left" class="h-4 w-4" />{{ $product->name }}</a>
     <x-page-header title="Restock or adjust" :eyebrow="$product->name" description="Every change is written to the movement history with your name and the reason." />
 
-    <div class="grid gap-6 lg:grid-cols-3" x-data="{ mode: @js(old('mode', 'in')), qty: {{ (int) old('quantity', 0) }}, current: {{ $product->quantity }} }">
+    <div class="grid gap-6 lg:grid-cols-3" x-data="stockForm" data-mode="{{ old('mode', 'in') === 'adjust' ? 'adjust' : 'in' }}" data-qty="{{ (int) old('quantity', 0) }}" data-current="{{ $product->quantity }}">
         <form method="POST" action="{{ route('stock.store', $product) }}" class="card card-pad space-y-6 lg:col-span-2">
             @csrf
             <fieldset>
@@ -42,7 +42,7 @@
             <div class="mt-4 flex items-end gap-4">
                 <div><p class="text-sm text-muted">Now</p><p class="figure">{{ $product->quantity }}</p></div>
                 <x-icon name="arrow-right" class="mb-3 h-5 w-5 text-accent" />
-                <div><p class="text-sm text-muted">After</p><p class="figure text-accent" x-text="mode === 'adjust' ? (Number(qty) || 0) : current + (Number(qty) || 0)">{{ $product->quantity }}</p></div>
+                <div><p class="text-sm text-muted">After</p><p class="figure text-accent" x-text="after">{{ $product->quantity }}</p></div>
             </div>
             <p class="mt-4 text-sm text-muted">Minimum level: {{ $product->min_stock }} units.</p>
         </aside>

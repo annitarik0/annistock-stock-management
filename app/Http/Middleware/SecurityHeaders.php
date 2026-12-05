@@ -14,11 +14,10 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     /**
-     * Alpine.js evaluates x-data / x-on expressions with new Function(), so it needs
-     * 'unsafe-eval' until the app moves to the @alpinejs/csp build. Inline <script>
-     * and on* handlers stay forbidden. Inline style attributes are allowed.
+     * Scripts only from this origin: no inline <script>, no on* handlers and no eval
+     * (the app uses Alpine's CSP build). Inline style attributes are allowed.
      */
-    public const CSP = "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+    public const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
         ."img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; "
         ."object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
@@ -39,8 +38,9 @@ class SecurityHeaders
             $headers->set('Content-Security-Policy', self::CSP.($request->isSecure() ? '; upgrade-insecure-requests' : ''));
         }
 
+        // Two years. No "preload": the site lives on alwaysdata.net, which we do not own.
         if ($request->isSecure()) {
-            $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            $headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
         }
 
         return $response;
