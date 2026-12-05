@@ -1,40 +1,44 @@
-# Deploying ANNISTOCK (free): Render + Neon
+# Deploying ANNISTOCK
 
-The app runs on a **Render free web service** built from the `Dockerfile`
-(FrankenPHP, PHP 8.2). The database is a **Neon free Postgres**.
+**Live:** https://annistock.alwaysdata.net (alwaysdata free plan, no card).
+
+## How it runs
 
 | Piece | Where |
 |---|---|
-| Image | `Dockerfile` (assets built with Vite, `composer install --no-dev`) |
-| Web server | `docker/Caddyfile`, listens on Render's `$PORT` |
-| On every start | `docker/start.sh`: caches config/routes/views, `migrate --force`, `storage:link`, creates the admin if missing |
-| Render settings | `render.yaml` (Blueprint) |
+| Hosting | alwaysdata free plan: 1 GB disk, 256 MB RAM, PHP 8.4 (Apache) |
+| Code | `~/annistock-app` on the server, a clone of `main` |
+| Web root | `~/annistock-app/public/` (Web → Sites in the alwaysdata panel), HTTPS forced |
+| Database | SQLite at `~/annistock-data/database.sqlite` (outside the code folder, so redeploys never touch it) |
+| Config | `~/annistock-app/.env` on the server (not in git) |
+| Uploads | `storage/app/public` on the server; the disk is permanent, so product images are kept |
+| Logs | `~/annistock-app/storage/logs/laravel.log` and `~/admin/logs/` |
 
-## Environment variables (Render → service → Environment)
-
-| Key | Value |
-|---|---|
-| `APP_KEY` | `base64:...` from `php artisan key:generate --show` |
-| `APP_URL` | `https://<service>.onrender.com` |
-| `DB_URL` | Neon connection string, `postgresql://...neon.tech/neondb?sslmode=require` |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | the first admin account (created once) |
-
-The rest (`APP_ENV=production`, `APP_DEBUG=false`, `DB_CONNECTION=pgsql`,
-`LOG_CHANNEL=stderr`, database sessions and cache) is set by `render.yaml`
-and the `Dockerfile`.
+The account PHP version is set to **8.4** (Environment in the panel): some locked
+packages (dompdf's CSS parser) do not allow 8.5 yet.
 
 ## Redeploy
 
-Push to `main`: Render rebuilds and restarts by itself. To redeploy without a
-change: Render dashboard → the service → **Manual Deploy → Deploy latest commit**.
-Logs: the service → **Logs**.
+Push to `main`, then from the app folder in Git Bash:
 
-## Limits of the free tier
+```bash
+bash deploy/alwaysdata/deploy.sh
+```
 
-- **Sleeps after 15 minutes** without visits; the next visit takes about a minute to wake it.
-- **Uploaded images are not kept.** The container disk is wiped on every restart
-  and redeploy. Products and users then show the placeholder / initials instead of a
-  broken image. Keeping uploads would need object storage (S3, Cloudflare R2).
-- Neon's free compute pauses when idle too; the first query after a pause is a bit slower.
-- 750 free instance hours a month on Render (enough for one always-on service).
-- E-mail goes to the log (`MAIL_MAILER=log`), so password-reset mails are not sent.
+It builds the Vite assets on your PC, uploads them, then on the server pulls `main`,
+installs Composer packages, runs migrations and rebuilds the caches.
+It uses the SSH key `~/.ssh/annistock_alwaysdata`.
+
+## Limits of the free plan
+
+- 1 GB disk, 256 MB RAM, a quarter of a CPU: fine for a demo, slow under load.
+- Personal, non-commercial use only; the address stays `*.alwaysdata.net` (no custom domain on the free plan).
+- E-mail goes to the log (`MAIL_MAILER=log`): password-reset e-mails are not sent.
+- No automatic backups you control: copy `~/annistock-data/database.sqlite` now and then
+  (`scp -i ~/.ssh/annistock_alwaysdata annistock@ssh-annistock.alwaysdata.net:annistock-data/database.sqlite .`).
+
+## Other hosts (not used)
+
+`Dockerfile`, `docker/`, `render.yaml` and `deploy/huggingface/` are a container setup
+(Render / Hugging Face). Both now ask for a card or a paid plan, so they are kept only
+for later.
