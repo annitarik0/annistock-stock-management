@@ -32,13 +32,17 @@ services:
         value: pgsql
       - key: LOG_CHANNEL
         value: stderr
+      - key: LOG_LEVEL
+        value: warning
       - key: SESSION_DRIVER
         value: database
       - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_ENCRYPT
         value: "true"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: sync
-      - key: MAIL_MAILER
+      - key: MAIL_MAILER          # log = "forgot password" is turned off (config/auth.php)
         value: log

@@ -14,7 +14,7 @@ class PasswordResetLinkController extends Controller
 {
     public function create(): View
     {
-        return view('auth.forgot-password');
+        return view('auth.forgot-password', ['enabled' => config('auth.reset_by_email')]);
     }
 
     /**
@@ -22,6 +22,9 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Without a real mailer the link would only land in the log file.
+        abort_unless(config('auth.reset_by_email'), 404);
+
         $request->validate(['email' => ['required', 'email']]);
 
         try {

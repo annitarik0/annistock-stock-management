@@ -28,7 +28,7 @@ class PagesRenderTest extends TestCase
             '/categories', '/categories/create', "/categories/{$product->category_id}", "/categories/{$product->category_id}/edit",
             '/users', '/users/create', "/users/{$admin->id}", "/users/{$admin->id}/edit", '/profile', '/search?q=Front',
         ] as $url) {
-            $this->actingAs($admin)->get($url)->assertOk();
+            $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->get($url)->assertOk();
         }
     }
 

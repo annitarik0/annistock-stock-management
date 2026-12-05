@@ -112,4 +112,13 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Self-service "forgot password" by email. With the log mailer the reset
+    | link (and its token) would only be written to the log file, so the
+    | feature is off unless a real mailer is configured. Admins can always
+    | reset a user's password from the Users page.
+    */
+
+    'reset_by_email' => (bool) env('PASSWORD_RESET_BY_EMAIL', ! in_array(env('MAIL_MAILER', 'smtp'), ['log', 'null'], true)),
+
 ];

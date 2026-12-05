@@ -29,11 +29,28 @@ It builds the Vite assets on your PC, uploads them, then on the server pulls `ma
 installs Composer packages, runs migrations and rebuilds the caches.
 It uses the SSH key `~/.ssh/annistock_alwaysdata`.
 
+## Production `.env` security settings
+
+| Setting | Value | Why |
+|---|---|---|
+| `APP_ENV` / `APP_DEBUG` | `production` / `false` | No stack traces; links are built from `APP_URL` only |
+| `APP_URL` | `https://annistock.alwaysdata.net` | The only host the app answers to (`trustHosts`) |
+| `LOG_LEVEL` | `warning` | Keeps request details out of the log |
+| `SESSION_ENCRYPT` | `true` (the default) | Session payloads are encrypted in the database |
+| `ADMIN_PASSWORD` | empty after the first admin exists | `app:create-admin` only runs while no admin exists |
+
+Security headers (CSP, HSTS, X-Frame-Options...) come from
+`App\Http\Middleware\SecurityHeaders` and `public/.htaccess`. Uploaded files under
+`/storage` are served only if they are images (`storage/app/public/.htaccess`).
+
 ## Limits of the free plan
 
 - 1 GB disk, 256 MB RAM, a quarter of a CPU: fine for a demo, slow under load.
 - Personal, non-commercial use only; the address stays `*.alwaysdata.net` (no custom domain on the free plan).
-- E-mail goes to the log (`MAIL_MAILER=log`): password-reset e-mails are not sent.
+- E-mail goes to the log (`MAIL_MAILER=log`), so self-service "forgot password" is
+  turned off (the reset token would only be written to the log). An admin sets a new
+  password from **Users → Edit**. To turn it back on, configure a real mailer
+  (`MAIL_MAILER=smtp` and its settings) or set `PASSWORD_RESET_BY_EMAIL=true`.
 - No automatic backups you control: copy `~/annistock-data/database.sqlite` now and then
   (`scp -i ~/.ssh/annistock_alwaysdata annistock@ssh-annistock.alwaysdata.net:annistock-data/database.sqlite .`).
 

@@ -37,7 +37,13 @@ Route::middleware(['auth', HandleAuthErrors::class])->group(function () {
         Route::get('/notifications/count', [NotificationController::class, 'getUnreadCount'])->name('notifications.count');
         Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllRead');
 
-        Route::resource('users', UserController::class);
+        // Creating, changing and deleting accounts (including admins) needs the
+        // admin's password again, at most every AUTH_PASSWORD_TIMEOUT seconds.
+        // Registered before users/{user} so that users/create is not read as a user.
+        Route::resource('users', UserController::class)
+            ->only(['create', 'store', 'edit', 'update', 'destroy'])
+            ->middleware('password.confirm');
+        Route::resource('users', UserController::class)->only(['index', 'show']);
         Route::resource('categories', CategoryController::class);
 
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');

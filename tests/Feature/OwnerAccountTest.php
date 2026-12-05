@@ -29,9 +29,9 @@ class OwnerAccountTest extends TestCase
         $owner = $this->owner();
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($admin)->delete(route('users.destroy', $owner))->assertSessionHas('error');
-        $this->actingAs($admin)->get(route('users.edit', $owner))->assertForbidden();
-        $this->actingAs($admin)->put(route('users.update', $owner), ['name' => 'X', 'email' => $owner->email, 'role' => 'employee'])->assertForbidden();
+        $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->delete(route('users.destroy', $owner))->assertSessionHas('error');
+        $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->get(route('users.edit', $owner))->assertForbidden();
+        $this->actingAs($admin)->withSession(['auth.password_confirmed_at' => time()])->put(route('users.update', $owner), ['name' => 'X', 'email' => $owner->email, 'role' => 'employee'])->assertForbidden();
 
         $this->assertDatabaseHas('users', ['id' => $owner->id, 'role' => 'admin', 'is_owner' => true]);
     }
@@ -42,7 +42,7 @@ class OwnerAccountTest extends TestCase
         User::factory()->create(['role' => 'admin']);
 
         $this->actingAs($owner)->delete(route('profile.destroy'), ['password' => 'Secret-pass-123!'])->assertSessionHas('error');
-        $this->actingAs($owner)->put(route('users.update', $owner), ['name' => $owner->name, 'email' => $owner->email, 'role' => 'employee'])->assertSessionHasErrors('role');
+        $this->actingAs($owner)->withSession(['auth.password_confirmed_at' => time()])->put(route('users.update', $owner), ['name' => $owner->name, 'email' => $owner->email, 'role' => 'employee'])->assertSessionHasErrors('role');
 
         $this->assertDatabaseHas('users', ['id' => $owner->id, 'role' => 'admin']);
     }
@@ -60,7 +60,7 @@ class OwnerAccountTest extends TestCase
         $owner = $this->owner();
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->actingAs($owner)->delete(route('users.destroy', $admin))->assertRedirect(route('users.index'));
+        $this->actingAs($owner)->withSession(['auth.password_confirmed_at' => time()])->delete(route('users.destroy', $admin))->assertRedirect(route('users.index'));
         $this->assertDatabaseMissing('users', ['id' => $admin->id]);
     }
 }

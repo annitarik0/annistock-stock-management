@@ -16,6 +16,8 @@ class NewPasswordController extends Controller
 {
     public function create(Request $request): View
     {
+        abort_unless(config('auth.reset_by_email'), 404);
+
         return view('auth.reset-password', ['request' => $request]);
     }
 
@@ -25,6 +27,8 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless(config('auth.reset_by_email'), 404);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
@@ -43,8 +47,11 @@ class NewPasswordController extends Controller
             }
         );
 
+        // One message for every failure, so the form does not reveal which
+        // emails have an account.
         return $status === Password::PASSWORD_RESET
             ? redirect()->route('login')->with('status', __($status))
-            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+            : back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'This password reset link is invalid or has expired.']);
     }
 }
