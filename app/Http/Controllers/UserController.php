@@ -6,6 +6,7 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Support\ImageUpload;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -80,6 +81,9 @@ class UserController extends Controller
 
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
+        } else {
+            // A reset by an admin signs the user out everywhere, "remember me" included.
+            $user->remember_token = Str::random(60);
         }
 
         if ($request->hasFile('image')) {

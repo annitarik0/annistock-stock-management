@@ -13,8 +13,9 @@ php artisan view:cache
 php artisan migrate --force
 php artisan storage:link --force >/dev/null 2>&1 || true
 
-# Create the admin from ADMIN_EMAIL / ADMIN_PASSWORD. The command does nothing
-# (and says so) when that account already exists, so this is safe on every start.
+# Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD. The command does
+# nothing once any admin exists (so a changed owner email is never re-created),
+# and refuses a weak ADMIN_PASSWORD. Remove ADMIN_PASSWORD after the first boot.
 if [ -n "$ADMIN_EMAIL" ]; then
     php artisan app:create-admin --no-interaction || true
 fi
