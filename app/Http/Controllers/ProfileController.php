@@ -93,6 +93,11 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        if ($user->isOwner()) {
+            return Redirect::route('profile.edit')
+                ->with('error', 'The owner account cannot be deleted.');
+        }
+
         if (\App\Models\User::where('role', 'admin')->count() <= 1) {
             return Redirect::route('profile.edit')
                 ->with('error', 'You are the last admin, so this account cannot be deleted.');

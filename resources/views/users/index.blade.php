@@ -15,10 +15,22 @@
                                     <span class="min-w-0"><span class="block font-medium text-fg hover:text-accent">{{ $u->name }}</span><span class="block truncate text-xs text-muted">{{ $u->email }}</span></span>
                                 </a>
                             </td>
-                            <td><span class="badge {{ $u->isAdmin() ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line-strong text-muted' }}">{{ ucfirst($u->role) }}</span></td>
+                            <td>
+                                @if ($u->isOwner())
+                                    <span class="badge border-fg bg-fg text-white" title="Principal admin: cannot be deleted or demoted"><x-icon name="shield" class="h-3.5 w-3.5" />Owner</span>
+                                @else
+                                    <span class="badge {{ $u->isAdmin() ? 'border-accent/50 bg-accent/10 text-accent' : 'border-line-strong text-muted' }}">{{ ucfirst($u->role) }}</span>
+                                @endif
+                            </td>
                             <td class="text-right tabular-nums">{{ $u->orders_count }}</td>
                             <td class="whitespace-nowrap text-muted">{{ $u->created_at?->format('d M Y') }}</td>
-                            <td class="text-right"><a href="{{ route('users.edit', $u) }}" class="btn-ghost btn-sm"><x-icon name="edit" class="h-4 w-4" /><span class="sr-only">Edit {{ $u->name }}</span></a></td>
+                            <td class="text-right">
+                                @if (! $u->isOwner() || $u->is(auth()->user()))
+                                    <a href="{{ route('users.edit', $u) }}" class="btn-ghost btn-sm"><x-icon name="edit" class="h-4 w-4" /><span class="sr-only">Edit {{ $u->name }}</span></a>
+                                @else
+                                    <span class="inline-grid h-8 w-8 place-items-center text-muted" title="Only the owner can change this account"><x-icon name="lock" class="h-4 w-4" /><span class="sr-only">Locked</span></span>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

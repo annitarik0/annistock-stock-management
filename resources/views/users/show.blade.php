@@ -6,7 +6,11 @@
             <h1 class="text-3xl font-semibold">{{ $user->name }}</h1>
             <p class="text-muted">{{ $user->email }} · <span class="capitalize">{{ $user->role }}</span> · joined {{ $user->created_at?->format('M Y') }}</p>
         </div>
-        <a href="{{ route('users.edit', $user) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" />Edit</a>
+        @if (! $user->isOwner() || $user->is(auth()->user()))
+            <a href="{{ route('users.edit', $user) }}" class="btn-secondary"><x-icon name="edit" class="h-4 w-4" />Edit</a>
+        @else
+            <span class="badge border-fg bg-fg text-white"><x-icon name="shield" class="h-3.5 w-3.5" />Owner</span>
+        @endif
     </div>
     <section class="card card-pad" aria-labelledby="u-orders">
         <h2 id="u-orders" class="card-title">Recent orders <span class="text-muted">({{ $user->orders_count }})</span></h2>

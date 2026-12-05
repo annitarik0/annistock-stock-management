@@ -18,6 +18,13 @@
             </div>
         </section>
         <section class="card card-pad space-y-5">
+            @if ($user->isOwner())
+                <input type="hidden" name="role" value="admin">
+                <div class="flex items-start gap-3 rounded-2xl bg-fg/[.04] p-4 ring-1 ring-line">
+                    <x-icon name="shield" class="mt-0.5 h-5 w-5 shrink-0 text-fg" />
+                    <p class="text-sm text-muted"><span class="block font-semibold text-fg">Owner account</span>The principal admin. It always stays an admin and cannot be deleted.</p>
+                </div>
+            @else
             <fieldset>
                 <legend class="label">Role</legend>
                 <div class="mt-2 space-y-2">
@@ -30,6 +37,7 @@
                 </div>
                 @error('role')<p class="field-error">{{ $message }}</p>@enderror
             </fieldset>
+            @endif
             <div>
                 <label for="f-image" class="label">Photo</label>
                 <input id="f-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-sm file:font-semibold file:text-fg">
@@ -42,7 +50,7 @@
         </section>
     </form>
 
-    @if ($editing && ! $user->is(auth()->user()))
+    @if ($editing && ! $user->is(auth()->user()) && ! $user->isOwner())
         <form method="POST" action="{{ route('users.destroy', $user) }}" class="mt-6" onsubmit="return confirm('Delete {{ addslashes($user->name) }}? Their orders are deleted too.')">
             @csrf @method('DELETE')
             <button class="btn-danger btn-sm"><x-icon name="trash" class="h-4 w-4" />Delete user</button>

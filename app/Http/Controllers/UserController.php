@@ -51,13 +51,17 @@ class UserController extends Controller
         return view('users.show', compact('user', 'orders'));
     }
 
-    public function edit(User $user)
+    public function edit(Request $request, User $user)
     {
+        $this->guardOwner($request, $user);
+
         return view('users.form', compact('user'));
     }
 
     public function update(Request $request, User $user)
     {
+        $this->guardOwner($request, $user);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -65,6 +69,10 @@ class UserController extends Controller
             'role' => ['required', Rule::in(['employee', 'admin'])],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
         ]);
+
+        if ($user->isOwner() && $data['role'] !== 'admin') {
+            return back()->withErrors(['role' => 'The owner account always stays an admin.'])->withInput();
+        }
 
         if ($user->isAdmin() && $data['role'] !== 'admin' && User::where('role', 'admin')->count() <= 1) {
             return back()->withErrors(['role' => 'At least one admin must remain.'])->withInput();
@@ -86,6 +94,10 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user)
     {
+        if ($user->isOwner()) {
+            return back()->with('error', 'The owner account cannot be deleted.');
+        }
+
         if ($user->is($request->user())) {
             return back()->with('error', 'You cannot delete your own account here.');
         }
@@ -100,6 +112,14 @@ class UserController extends Controller
         Notification::log('User deleted', sprintf('%s was removed', $name), 'danger');
 
         return redirect()->route('users.index')->with('success', 'User deleted.');
+    }
+
+    /**
+     * Only the owner may edit the owner account.
+     */
+    private function guardOwner(Request $request, User $user): void
+    {
+        abort_if($user->isOwner() && ! $user->is($request->user()), 403, 'Only the owner can change the owner account.');
     }
 
     private function deleteImage(User $user): void

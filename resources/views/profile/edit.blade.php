@@ -49,7 +49,12 @@
                 <button class="btn-primary">Update password</button>
             </form>
 
-            @if ($user->isAdmin())
+            @if ($user->isOwner())
+                <section class="card card-pad space-y-2">
+                    <h2 class="card-title flex items-center gap-2"><x-icon name="shield" class="h-4 w-4" />Owner account</h2>
+                    <p class="text-sm text-muted">You are the principal admin. This account keeps the shop running, so it cannot be deleted or turned into an employee.</p>
+                </section>
+            @elseif ($user->isAdmin())
                 <form method="POST" action="{{ route('profile.destroy') }}" class="card card-pad space-y-4 border-danger/40" onsubmit="return confirm('Delete your account permanently?')">
                     @csrf @method('DELETE')
                     <h2 class="card-title text-danger">Delete account</h2>

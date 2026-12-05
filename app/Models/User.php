@@ -46,7 +46,41 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_owner' => 'boolean',
         ];
+    }
+
+    /**
+     * The first admin ever created becomes the owner (principal admin).
+     * The owner can never be deleted, whatever code path tries.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if ($user->role === 'admin' && ! static::where('is_owner', true)->exists()) {
+                $user->is_owner = true;
+            }
+        });
+
+        static::deleting(function (User $user) {
+            if ($user->isOwner()) {
+                throw new \LogicException('The owner account cannot be deleted.');
+            }
+        });
+
+        static::updating(function (User $user) {
+            if ($user->isOwner() && $user->role !== 'admin') {
+                throw new \LogicException('The owner account must stay an admin.');
+            }
+        });
+    }
+
+    /**
+     * Whether this is the principal admin account.
+     */
+    public function isOwner(): bool
+    {
+        return (bool) $this->is_owner;
     }
 
     /**
