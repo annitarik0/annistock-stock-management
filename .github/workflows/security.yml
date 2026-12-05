@@ -1,0 +1,61 @@
+# Dependency audits and the test suite on every push, every pull request and
+# once a week (new advisories appear even when the code does not change).
+name: Security audit and tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'   # the version alwaysdata runs
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, intl, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Composer packages
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Composer audit (production packages)
+        # Fails on any known advisory in what ships to the server.
+        run: composer audit --no-dev --abandoned=report
+
+      - name: Install npm packages
+        run: npm ci --no-audit --no-fund
+
+      - name: npm audit (high and critical)
+        # Every JS package is a devDependency but Vite bundles them into the
+        # shipped app.js, so the whole tree is audited (--omit=dev would check
+        # nothing).
+        run: npm audit --audit-level=high
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Run tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+          php artisan test
