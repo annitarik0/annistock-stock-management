@@ -18,7 +18,7 @@
 
     <div class="min-h-[100dvh] p-2.5 sm:p-4 lg:p-5">
         {{-- One stage: the rendered 3D loop fills it and the sign-in card floats inside it. --}}
-        <div class="stage rise relative isolate overflow-hidden rounded-[28px] lg:h-[calc(100dvh-2.5rem)] lg:min-h-[600px] lg:rounded-[36px]">
+        <div class="stage rise relative isolate overflow-hidden rounded-[28px] lg:h-[calc(100dvh-2.5rem)] lg:min-h-[520px] lg:rounded-[36px]">
             <video class="stage-media" muted loop playsinline preload="metadata" aria-hidden="true" data-stage-video
                    poster="{{ asset('media/login-wide-poster.webp') }}"
                    data-wide="{{ asset('media/login-wide') }}" data-tall="{{ asset('media/login-loop') }}"
