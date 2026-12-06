@@ -37,3 +37,14 @@
         Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
     </FilesMatch>
 </IfModule>
+
+# Caching for files Apache serves directly. Build files carry a content hash in
+# their name, so they can be kept for a year; images and media for a week.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <ElseIf "%{REQUEST_URI} =~ m#^/(images|media)/# || %{REQUEST_URI} == '/favicon.svg'">
+        Header set Cache-Control "public, max-age=604800"
+    </ElseIf>
+</IfModule>
