@@ -207,6 +207,17 @@ document.addEventListener('submit', (e) => {
 });
 window.addEventListener('pageshow', stopProgress);
 
+// Landing page: sections below the fold rise in as they are scrolled to.
+const revealEls = document.querySelectorAll('[data-reveal]');
+if (revealEls.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.remove('pre'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -10% 0px' });
+    revealEls.forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('pre'); io.observe(el); }
+    });
+}
+
 Alpine.start();
 
 // Forms and selects describe their behaviour with data attributes, so the

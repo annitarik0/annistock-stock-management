@@ -13,7 +13,8 @@ use App\Http\Middleware\HandleAuthErrors;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
+// Guests see the landing page; signed-in users go straight to their dashboard.
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('welcome'))->name('home');
 
 require __DIR__.'/auth.php';
 
