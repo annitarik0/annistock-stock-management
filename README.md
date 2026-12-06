@@ -1,14 +1,66 @@
 # ANNISTOCK - Stock Management System
 
-A comprehensive stock management system built with Laravel.
+![ANNISTOCK brand identity](brand/readme/00-cover.jpg)
+
+A stock management app for small shops and workshops: products, orders, a signed stock journal and low-stock alerts, built with Laravel.
+
+**Live:** [annistock.alwaysdata.net](https://annistock.alwaysdata.net)
+
+## Visual identity
+
+**The A is a shelf.** Two uprights and two shelves: the top shelf is full, the lower one is what's left, and the orange disc is the count label. The rest of the brand grows from that shelf: an isometric carton, a glass shelf with hanging tags, a level meter with a minimum marker, and a rail of twelve slots.
+
+![Concept: the A is a shelf](brand/readme/03-concept.jpg)
+
+### Colour
+
+Warm paper and ink for everything you read and act on. Orange only for what needs you.
+
+| Token | Hex | Use |
+|-------|-----|-----|
+| Paper | `#F4F3F0` | Page background |
+| Ink | `#141416` | Text, primary buttons |
+| Ember | `#B93D0B` | Brand orange, text-safe on paper |
+| Flame | `#F06A35` | Highlights, low-stock alerts |
+| Kraft | `#E2D8CA` | Cartons, quiet surfaces |
+| In stock | `#13733A` | Status |
+| Low | `#924308` | Status |
+| Out of stock | `#BE1C1C` | Status |
+| Info | `#1D4ED8` | Status |
+
+![Colour](brand/readme/05-colour.jpg)
+
+### Type
+
+**Inter** for what you read, **IBM Plex Mono** for what you count (brand material). The app uses Inter throughout, self-hosted.
+
+![Typography](brand/readme/06-typography.jpg)
+
+### Logo system and graphic language
+
+![Logo system](brand/readme/04-logo-system.jpg)
+
+![Graphic language](brand/readme/07-graphic-language.jpg)
+
+### The identity, at work
+
+Light glass panels on warm paper. The dashboard opens on the numbers a shop owner checks first; guests land on a landing page at `/`.
+
+![The product](brand/readme/08-product.jpg)
+
+![Components](brand/readme/09-components.jpg)
+
+![Applications](brand/readme/11-applications.jpg)
+
+The full case study is in [`brand/behance`](brand/behance) (2800 px modules and the Behance upload kit in [`BEHANCE.md`](brand/behance/BEHANCE.md)). The Figma source is the file "ANNISTOCK — Brand".
 
 ## Technologies Used
 
 - **PHP 8.2 / Laravel 12** with Eloquent and Blade
-- **Tailwind CSS 3** with design tokens as CSS variables (Midnight Gold theme)
+- **Tailwind CSS 3** with design tokens as CSS variables (light glass theme on warm paper)
 - **Alpine.js** for small interactions (live search, order form, menus)
 - **Chart.js 4** for dashboard charts
-- **Inter** and **Fraunces**, self-hosted through `@fontsource-variable`
+- **Inter**, self-hosted through `@fontsource-variable`
 - **DomPDF** for purchase orders
 - **Vite** for the asset build
 
