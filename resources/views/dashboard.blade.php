@@ -100,7 +100,7 @@
                 </div>
                 <span class="rounded-full bg-well px-2.5 py-1 text-xs font-medium text-muted">6 months</span>
             </div>
-            <div class="mt-4 h-56 flex-1">
+            <div class="chart-slot mt-4 h-56 flex-1" data-skeleton="bars">
                 <canvas data-chart="trend" data-values="{{ json_encode(['labels' => array_column($months, 'label'), 'revenue' => array_column($months, 'revenue'), 'orders' => array_column($months, 'orders')]) }}"
                         role="img" aria-label="Bar and line chart of revenue and orders per month for the last six months"></canvas>
             </div>
@@ -294,7 +294,7 @@
             @if ($byCategory->isEmpty())
                 <x-empty-state icon="layers" title="No stock yet" text="Add products to see the split." />
             @else
-                <div class="mt-4 h-60">
+                <div class="chart-slot mt-4 h-60" data-skeleton="ring">
                     <canvas data-chart="doughnut" data-values="{{ json_encode(['labels' => $byCategory->pluck('name'), 'values' => $byCategory->pluck('units')->map(fn ($v) => (int) $v)]) }}"
                             role="img" aria-label="Doughnut chart of units in stock by category: {{ $byCategory->map(fn ($c) => $c->name . ' ' . (int) $c->units)->join(', ') }}"></canvas>
                 </div>

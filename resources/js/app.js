@@ -76,14 +76,24 @@ Alpine.data('quickSearch', () => ({
     open: false,
     active: -1,
     timer: null,
+    loading: false,
     fetch() {
         clearTimeout(this.timer);
-        if (this.q.trim().length < 2) { this.results = []; this.open = false; return; }
+        if (this.q.trim().length < 2) { this.results = []; this.open = false; this.loading = false; return; }
         this.timer = setTimeout(async () => {
-            const { data } = await window.axios.get('/api/search', { params: { q: this.q } });
-            this.results = data.results;
-            this.active = -1;
+            const q = this.q;
+            this.loading = true;
             this.open = true;
+            try {
+                const { data } = await window.axios.get('/api/search', { params: { q } });
+                if (q !== this.q) return;
+                this.results = data.results;
+                this.active = -1;
+            } catch {
+                this.results = [];
+            } finally {
+                if (q === this.q) this.loading = false;
+            }
         }, 180);
     },
     move(step) {
@@ -177,6 +187,45 @@ document.querySelectorAll('[data-stage-video]').forEach((v) => {
     wide.addEventListener('change', load);
 });
 
+// Splash after sign-in: CSS ends it; this only removes the node afterwards.
+document.querySelectorAll('[data-splash]').forEach((el) => {
+    const done = () => el.remove();
+    el.addEventListener('animationend', (e) => { if (e.animationName === 'splash-out') done(); });
+    setTimeout(done, 1500);
+});
+
+// Page progress for link clicks and form submits that leave the page.
+const progress = document.querySelector('[data-nav-progress]');
+const progressStatus = document.querySelector('[data-nav-status]');
+let progressTimer;
+const startProgress = () => {
+    if (!progress) return;
+    progress.classList.remove('is-active');
+    void progress.offsetWidth; // restart the animation
+    progress.classList.add('is-active');
+    if (progressStatus) progressStatus.textContent = 'Loading…';
+    clearTimeout(progressTimer);
+    progressTimer = setTimeout(stopProgress, 12000);
+};
+const stopProgress = () => {
+    progress?.classList.remove('is-active');
+    if (progressStatus) progressStatus.textContent = '';
+};
+document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-no-progress')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    startProgress();
+});
+document.addEventListener('submit', (e) => {
+    if (e.defaultPrevented || e.target.hasAttribute('data-no-progress') || e.target.target === '_blank') return;
+    startProgress();
+});
+window.addEventListener('pageshow', stopProgress);
+
 Alpine.start();
 
 // Forms and selects describe their behaviour with data attributes, so the
@@ -237,6 +286,7 @@ const builders = {
 document.querySelectorAll('canvas[data-chart]').forEach((el) => {
     const build = builders[el.dataset.chart];
     if (build) new Chart(el, build(el, JSON.parse(el.dataset.values)));
+    el.closest('.chart-slot')?.classList.add('is-ready');
 });
 
 // Figures count up from zero. The final value is in the HTML, so nothing is lost without JS.
@@ -254,7 +304,7 @@ if (!reducedMotion) {
         const start = performance.now();
         const dur = 1200;
         const step = (now) => {
-            const t = Math.min(1, (now - start) / dur);
+            const t = Math.min(1, Math.max(0, (now - start) / dur));
             const eased = 1 - Math.pow(1 - t, 4);
             el.textContent = t < 1 ? fmt(target * eased) : final;
             if (t < 1) requestAnimationFrame(step);

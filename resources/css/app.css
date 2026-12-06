@@ -340,3 +340,60 @@
 @keyframes meter { from { transform: scaleX(.55); } to { transform: scaleX(1); } }
 @keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes spin { to { transform: rotate(1turn); } }
+
+/* ---------- Loading: splash after sign-in, page progress, skeletons ----------
+   Only transform and opacity animate; nothing here blurs or shifts layout. */
+@layer components {
+    /* Splash: ends itself in CSS (~0.85s) and never takes pointer events. */
+    .splash { position: fixed; inset: 0; z-index: 70; display: grid; place-content: center; justify-items: center; gap: .35rem;
+        pointer-events: none; background: radial-gradient(60% 50% at 50% 42%, rgb(240 106 53 / .10), transparent 70%), rgb(var(--bg));
+        animation: splash-out .22s ease-in .64s forwards; }
+    .splash-art { width: 12.5rem; height: auto; overflow: visible; }
+    .splash-art * { transform-box: fill-box; }
+    .splash-shelf { transform-origin: center; animation: shelf-in .26s cubic-bezier(.2,.8,.2,1) both; }
+    .splash-shadow { transform-origin: center; animation: shelf-in .5s ease-out .1s both; }
+    .splash-box { transform-origin: 50% 100%; animation: box-drop .36s cubic-bezier(.3,.7,.3,1) both; }
+    .splash-box.b1 { animation-delay: .06s; }
+    .splash-box.b2 { animation-delay: .15s; }
+    .splash-box.b3 { animation-delay: .25s; }
+    .splash-word { margin-top: .75rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -.02em; color: rgb(20 20 22); animation: word-in .3s ease-out .3s both; }
+    .splash-text { font-size: .875rem; color: rgb(var(--muted)); animation: word-in .3s ease-out .38s both; }
+    @media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+
+    /* Page progress: a bar of small "units" that slides in from the left. */
+    .nav-progress { position: fixed; inset: 0 0 auto 0; z-index: 80; height: 3px; overflow: hidden; pointer-events: none; opacity: 0; }
+    .nav-progress > span { position: absolute; inset: 0; transform: translateX(-100%);
+        background: repeating-linear-gradient(90deg, rgb(var(--accent-bright)) 0 14px, rgb(var(--accent)) 14px 18px, transparent 18px 21px);
+        box-shadow: 0 0 10px rgb(240 106 53 / .55); }
+    .nav-progress > span::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 90px; transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / .85), transparent); animation: glint 1.1s ease-in-out infinite; }
+    .nav-progress.is-active { opacity: 1; animation: nav-show 12s linear forwards; }
+    .nav-progress.is-active > span { transform: translateX(-30%); animation: nav-fill 9s cubic-bezier(.08,.75,.2,1) .12s both; }
+
+    /* Skeletons */
+    .skeleton-row { position: relative; display: block; height: 2.25rem; overflow: hidden; border-radius: .75rem; background: rgb(20 20 22 / .05); }
+    .skeleton-row::after, .chart-slot::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgb(255 255 255 / .7), transparent); animation: shimmer 1.2s ease-in-out infinite; }
+    .chart-slot { position: relative; }
+    .chart-slot::before { content: ""; position: absolute; inset: 0; border-radius: 1rem; transition: opacity .3s ease; }
+    .chart-slot::after { border-radius: 1rem; overflow: hidden; transition: opacity .3s ease; }
+    .chart-slot[data-skeleton="bars"]::before { background:
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 6% 100% / 9% 45% no-repeat,
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 22% 100% / 9% 62% no-repeat,
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 38% 100% / 9% 38% no-repeat,
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 54% 100% / 9% 75% no-repeat,
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 70% 100% / 9% 55% no-repeat,
+        linear-gradient(rgb(20 20 22 / .06), rgb(20 20 22 / .06)) 86% 100% / 9% 85% no-repeat; }
+    .chart-slot[data-skeleton="ring"]::before { background: radial-gradient(circle at 50% 42%, transparent 32%, rgb(20 20 22 / .06) 33% 46%, transparent 47%); }
+    .chart-slot[data-skeleton="ring"]::after { display: none; }
+    .chart-slot.is-ready::before, .chart-slot.is-ready::after { opacity: 0; animation: none; }
+}
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@keyframes shelf-in { from { opacity: 0; transform: scaleX(.2); } to { opacity: 1; transform: none; } }
+@keyframes box-drop { 0% { opacity: 0; transform: translateY(-56px); } 55% { opacity: 1; transform: translateY(0) scale(1.05, .9); }
+    78% { transform: translateY(-3px) scale(.98, 1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes word-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes nav-show { 0% { opacity: 0; } 1.2% { opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nav-fill { from { transform: translateX(-100%); } to { transform: translateX(-6%); } }
+@keyframes glint { from { transform: translateX(-100%); } to { transform: translateX(1700%); } }
+@keyframes shimmer { to { transform: translateX(100%); } }

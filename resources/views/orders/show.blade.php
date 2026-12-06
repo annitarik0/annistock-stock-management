@@ -10,7 +10,7 @@
         <x-slot:actions>
             <x-status-badge :status="$order->status" class="px-3 py-1 text-sm" />
             @if ($order->status === 'completed')
-                <a href="{{ route('orders.purchase-order', $order) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" />Purchase order PDF</a>
+                <a href="{{ route('orders.purchase-order', $order) }}" class="btn-secondary" data-no-progress><x-icon name="download" class="h-4 w-4" />Purchase order PDF</a>
             @endif
         </x-slot:actions>
     </x-page-header>

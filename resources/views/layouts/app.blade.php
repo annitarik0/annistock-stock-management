@@ -35,6 +35,14 @@
     @stack('head')
 </head>
 <body class="min-h-full" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+    {{-- Page-load progress: a slim bar of "units" filling in. --}}
+    <div class="nav-progress" data-nav-progress aria-hidden="true"><span></span></div>
+    <p class="sr-only" role="status" data-nav-status></p>
+
+    @if (session('splash'))
+        <x-splash />
+    @endif
+
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
 
     {{-- Mobile drawer --}}
@@ -114,7 +122,12 @@
                                 </a>
                             </li>
                         </template>
-                        <li x-show="!results.length" class="px-3 py-2 text-sm text-muted">No matches</li>
+                        <template x-if="loading">
+                            <li class="space-y-1 p-1" aria-hidden="true">
+                                <span class="skeleton-row"></span><span class="skeleton-row"></span><span class="skeleton-row"></span>
+                            </li>
+                        </template>
+                        <li x-show="!loading && !results.length" class="px-3 py-2 text-sm text-muted">No matches</li>
                     </ul>
                 </div>
 

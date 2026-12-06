@@ -22,6 +22,9 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Show the branded splash once, on the first page after signing in.
+        $request->session()->flash('splash', true);
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 
